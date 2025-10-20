@@ -1,141 +1,173 @@
 import { useRouter } from 'expo-router';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Button,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { signOut } from 'firebase/auth';
+import { StyleSheet, Text, View, TouchableOpacity, Image, Animated } from 'react-native';
 import { auth } from '../firebase';
+import { Ionicons } from '@expo/vector-icons';
+import { useRef } from 'react';
 
-export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function Home() {
   const router = useRouter();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const handleLogin = async () => {
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
-      setPassword('');
-      router.replace('/home1');
-    } catch (error) {
-      setErrorMsg(error.message);
-    } finally {
-      setLoading(false);
-    }
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.replace('/login');
+  };
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.9,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      friction: 3,
+      tension: 100,
+      useNativeDriver: true,
+    }).start(() => router.push('habit/chatbot'));
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <View style={styles.card}>
-        <Text style={styles.title}>Login to HabitFlow</Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          secureTextEntry
-          autoCapitalize="none"
-          value={password}
-          onChangeText={setPassword}
-        />
-
-        {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
-
-        <View style={styles.buttonContainer}>
-          {loading ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <Button title="Login" onPress={handleLogin} />
-          )}
-        </View>
-
-        <View style={styles.signupContainer}>
-          <Text style={styles.signupText}>Don't have an account?</Text>
-          <TouchableOpacity onPress={() => router.push('/signup')}>
-            <Text style={styles.signupLink}> Sign up</Text>
-          </TouchableOpacity>
-        </View>
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.title}>🌿 HabitFlow</Text>
+        <Text style={styles.subtitle}>Build Better Habits, One Step at a Time</Text>
       </View>
-    </KeyboardAvoidingView>
+
+      {/* Profile Avatars */}
+      <View style={styles.imageContainer}>
+        <Image
+          source={{ uri: 'https://cdn-icons-png.flaticon.com/512/4140/4140048.png' }}
+          style={styles.avatar}
+        />
+        <Image
+          source={{ uri: 'https://cdn-icons-png.flaticon.com/512/4140/4140047.png' }}
+          style={styles.avatar}
+        />
+      </View>
+
+      {/* View Habits (left) and Add Habit (right) */}
+      <View style={styles.rowButtons}>
+        <TouchableOpacity
+          style={[styles.smallButton, { backgroundColor: '#4caf50' }]}
+          onPress={() => router.push('habit/list')}
+        >
+          <Ionicons name="list-outline" size={22} color="#fff" />
+          <Text style={styles.buttonText}>View Habits</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.smallButton, { backgroundColor: '#2196f3' }]}
+          onPress={() => router.push('habit/add')}
+        >
+          <Ionicons name="add-circle-outline" size={22} color="#fff" />
+          <Text style={styles.buttonText}>Add Habit</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Floating Chatbot Icon 🤖 */}
+      <Animated.View style={[styles.chatbotButton, { transform: [{ scale: scaleAnim }] }]}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+        >
+          <Ionicons name="chatbubble-ellipses-outline" size={28} color="#fff" />
+        </TouchableOpacity>
+      </Animated.View>
+
+      {/* Logout Icon - placed below chatbot */}
+      <View style={styles.logoutIconContainer}>
+        <TouchableOpacity onPress={handleLogout} style={styles.logoutIconButton}>
+          <Ionicons name="log-out-outline" size={26} color="#e63946" />
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#f9fafb',
+    alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#f0f4f8',
   },
-  card: {
-    backgroundColor: '#fff',
-    padding: 24,
-    borderRadius: 12,
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
+  header: {
+    marginBottom: 20,
+    alignItems: 'center',
   },
   title: {
-    fontSize: 24,
-    marginBottom: 24,
-    fontWeight: '600',
-    textAlign: 'center',
-    color: '#333',
+    fontSize: 34,
+    fontWeight: 'bold',
+    color: '#2c3e50',
   },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 16,
-    fontSize: 16,
-    backgroundColor: '#fafafa',
+  subtitle: {
+    fontSize: 14,
+    color: '#607d8b',
+    marginTop: 6,
   },
-  buttonContainer: {
-    marginTop: 8,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  error: {
-    color: 'red',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  signupContainer: {
+  imageContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 16,
+    gap: 20,
+    marginBottom: 30,
   },
-  signupText: {
-    fontSize: 14,
-    color: '#444',
+  avatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
   },
-  signupLink: {
-    fontSize: 14,
-    color: '#1e90ff',
-    fontWeight: 'bold',
+  rowButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '90%',
+    marginBottom: 20,
+  },
+  smallButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '45%',
+    paddingVertical: 14,
+    borderRadius: 14,
+    gap: 6,
+    elevation: 3,
+  },
+  buttonText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 15,
+  },
+
+  chatbotButton: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    backgroundColor: '#9c27b0',
+    width: 55,
+    height: 55,
+    borderRadius: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+
+  logoutIconContainer: {
+    position: 'absolute',
+    top: 115, // slightly below chatbot
+    right: 28,
+  },
+  logoutIconButton: {
+    padding: 6,
   },
 });

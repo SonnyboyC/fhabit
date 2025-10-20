@@ -27,7 +27,7 @@ export default function Login() {
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       setPassword('');
-      router.replace('/home1');
+      router.replace('/home');
     } catch (error) {
       setErrorMsg(error.message);
     } finally {

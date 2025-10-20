@@ -19,7 +19,6 @@ export default function HabitList() {
   const [errorMsg, setErrorMsg] = useState('');
   const router = useRouter();
 
-  // ✅ Fetch habits from Firestore
   const fetchHabits = async () => {
     setLoading(true);
     setErrorMsg('');
@@ -36,7 +35,7 @@ export default function HabitList() {
       const snapshot = await getDocs(q);
       const data = snapshot.docs.map(doc => ({
         id: doc.id,
-        progress: 0, // default if missing
+        progress: 0,
         ...doc.data(),
       }));
 
@@ -49,14 +48,12 @@ export default function HabitList() {
     }
   };
 
-  // ✅ Fetch again when screen refocuses
   useFocusEffect(
     useCallback(() => {
       fetchHabits();
     }, [])
   );
 
-  // ✅ Update progress in Firestore
   const handleProgress = async (habitId, currentProgress) => {
     try {
       const newProgress = Math.min(currentProgress + 10, 100);
@@ -71,7 +68,6 @@ export default function HabitList() {
     }
   };
 
-  // ✅ Animated renderItem with progress %
   const renderItem = ({ item }) => {
     const progress = item.progress || 0;
     const animatedWidth = new Animated.Value(progress);
@@ -114,7 +110,6 @@ export default function HabitList() {
           </View>
         </TouchableOpacity>
 
-        {/* ✅ Progress Section */}
         <View style={styles.progressContainer}>
           <Text style={styles.progressLabel}>Progress: {progress}%</Text>
           <View style={styles.progressBarContainer}>
@@ -122,7 +117,6 @@ export default function HabitList() {
           </View>
         </View>
 
-        {/* ✅ Mark as Done Button */}
         <TouchableOpacity
           style={styles.progressBtn}
           onPress={() => handleProgress(item.id, progress)}
@@ -136,15 +130,13 @@ export default function HabitList() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.push('/home1')} style={styles.backBtn}>
+        <TouchableOpacity onPress={() => router.push('/home')} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>My Habits</Text>
       </View>
 
-      {/* Content */}
       <View style={styles.content}>
         {loading ? (
           <ActivityIndicator size="large" color="#4caf50" style={styles.loading} />
